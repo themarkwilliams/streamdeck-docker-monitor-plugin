@@ -95,7 +95,7 @@ Works on any Stream Deck - actions are individual keys you arrange to fit your d
 
 ## Getting the plugin
 
-Elgato Marketplace release is planned - watch this repo for announcements.
+Install from the [Elgato Marketplace](https://marketplace.elgato.com/product/docker-monitor-ddced3e7-6d70-42f2-9e41-5de3e4260428).
 
 ## Reporting Issues
 
