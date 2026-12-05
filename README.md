@@ -1,109 +1,139 @@
 # Docker Monitor for Stream Deck
 
-Watch your Docker container performance on your Elgato Stream Deck, powered by the
-[Glances](https://github.com/nicolargo/glances) monitoring server.
+Watch your Docker containers and the health of the machines running them on your
+Elgato Stream Deck, powered by the [Glances](https://github.com/nicolargo/glances)
+monitoring server. Works with Glances 5, 4 and 3.
 
-> **This is the public home for the plugin: releases history, documentation, and
-> [issue tracking](../../issues).** 
+> **This is the plugin's public home: release history, documentation and
+> [issue tracking](../../issues).** Install the plugin from the
+> [Elgato Marketplace](https://marketplace.elgato.com/product/docker-monitor-ddced3e7-6d70-42f2-9e41-5de3e4260428).
 
 ## Features
 
-### Host
+### Containers
 
-- **Host Metrics** - one key showing a host metric. Either select a specfic metric from a dropdown or cyle through several. Available metrics: 
-    - CPU
-    - memory
-    - swap
-    - load average
-    - network
-    - disk I/O
-    - disk usage
-    - temperature
-    - GPU
-    - host uptime
-    - process count
-    - top process
-    - IP address
-    - fan speed
-- **Switch Host** - monitor any number of Glances servers; 
-    - Any button shows the host configuration options. Enter ip/url, port and protocol. 
-    - Press the Switch Host button to cycle between configured hosts.
-    - Switch Host button shows a color indicator of host status.
-    - Auto switch between hosts on a configurable interval (default: 20 seconds, idle hosts are switch away 50% faster).
+Each container gets a row of live-updating keys. They are all the same
+**Container Metrics** action; each key's **Column** setting picks what it shows:
 
-### Container 
+- **Name** - on a background that shows the container's state:
+    - Green - running and healthy
+    - Orange - paused, restarting or starting
+    - Dark orange - running, but failing its health check
+    - Red - stopped. Glances lists only running containers by default; to see stopped
+      ones, set `all=true` under `[containers]` in the server's glances.conf.
 
-Each container gets a row of live-updating keys - all the same **Container Metric** action; each key's column setting picks its face:
+  Press a Name key to open the container's web UI. Its published port is detected
+  automatically, and a small arrow on the key shows that a link is available. You can
+  set a URL template (e.g. `https://{name}.lan`) or a per-container URL instead, or
+  set a container's URL to `none` to turn the link off (for example a reverse proxy
+  whose ports don't serve a page).
+- **CPU**, **Memory**, **Uptime**, **Status**, **Disk I/O**, **Network** and
+  **Image**. Values are colored with Glances' own thresholds: green OK, blue 50% or
+  more, purple 70% or more, red 90% or more.
 
-- **Container Metric** - pick per key; metric values are colored by Glances' own thresholds (green OK, blue ≥50%, purple ≥70%, red ≥90%).
-    - **Container Name** - displays on a background indicating container status 
-        - Green - running/healthy
-        - Orange - paused/restarting/starting
-        - Dark Orange - running, but failing its health check (unhealthy)
-        - Red - stopped. Glances reports only running containers by default;
-          to list stopped ones, set `all=true` under `[containers]` in the
-          server's glances.conf.
-        - Press to open the container's web UI 
-            - Published port is detected automatically
-            - Link available indicated by an arrow on the button
-            - Override to use a custom URL template / per-container override. 
-            - Set URL = none to turn off the linking action where port exists, but doesn't render a useful UI.
-    - **CPU**
-    - **Memory**
-    - **Uptime**
-    - **Status**
-    - **Disk I/O**
-    - **Network**
-    - **Image**
-- **Sort
-  List** - Press a metric key to sort the list by it; press again to flip the direction.  (Default sort: highest CPU first.)
-- **Scroll List **- page through all containers manually (▲/▼ keys or a Stream Deck+ dial, wrapping at the ends) or automatically on a configurable interval.
-    - Containers rotate every 4 seconds by default. If you manually scroll the list, it will resume auto scrolling after 8 seconds.
-- **Alerts Only** - optionally hide healthy, quiet containers and show just the
-  ones over your CPU/MEM thresholds, or failing their health check.
-- **Container Metrics** by default will show the same container per row. If you want to adjust that, you can override the List Row assignment from Auto to a different row selection. 
+Working with the list:
 
-Works on any Stream Deck - actions are individual keys you arrange to fit your device, and a ready-made 15-key profile is included.
+- **Sort** - press a metric key to sort the list by that column; press again to flip
+  the direction. Status puts problem containers first; Image sorts A to Z. Default:
+  highest CPU first.
+- **Scroll** - page through the containers with the **Scroll Container List** keys
+  (▲/▼) or a Stream Deck + dial, wrapping at the ends. Optional auto-scroll moves a
+  page every 4 seconds by default, and pauses for 8 seconds after you scroll by hand.
+- **Alerts Only** - optionally hide healthy, quiet containers and show only those
+  that are stopped, failing their health check, or over your CPU/memory thresholds
+  (default 50%).
+- **Rows set themselves** - each key works out its list row from where it sits on the
+  deck (the plugin's top row shows the first container). To dedicate several keys to
+  one container, set their **List row** to the same row number.
+
+### Hosts
+
+- **Host Metrics** - one key showing a metric for the whole machine. Pick one, or let
+  the key cycle through several:
+  CPU, memory, swap, load average, network, disk I/O, disk usage, temperature, GPU,
+  host uptime, process count, top process, IP address and fan speed.
+- **Switch Host** - monitor any number of Glances servers. Press the key to move to the
+  next host; its color shows whether the current host is reachable. Optionally switch
+  hosts automatically on an interval (default 20 seconds; a host with no containers to
+  show is left twice as fast). Hosts can run different Glances versions.
+
+Works on every Stream Deck model (Stream Deck, MK.2, XL, Mini, Neo and +). Actions are
+individual keys you arrange to fit your device, and a ready-made 15-key profile is
+included.
 
 ## Requirements
 
-- Stream Deck software 6.9 or later (Windows 10+ / macOS 12+).
-- A [Glances](https://nicolargo.github.io/glances/) server with container support:
-  Glances 5, 4 or 3 (REST API v5, v4 or v3). The plugin detects the version when it
-  connects, so hosts can run different versions.
-    - Start Glances with `-w -B 0.0.0.0` (for Docker: `GLANCES_OPT=-w -B 0.0.0.0`).
-      Glances 5 accepts connections only from its own machine without `-B 0.0.0.0`.
-    - Optional authentication (HTTP Basic). Glances 5: run `glances --set-password`
-      and put the hash it prints under `[outputs]` as `password = ...` in
-      glances.conf (username: `[outputs] username`, default `glances`).
-      Glances 4: `glances -w --username`.
+- Stream Deck software 6.9 or later, on Windows 10+ or macOS 12+.
+- A [Glances](https://nicolargo.github.io/glances/) server with container support,
+  version 5, 4 or 3 (REST API v5, v4 or v3), on each machine you want to watch. The
+  plugin detects the version when it connects.
+
+## Setting up Glances
+
+The quickest way is Docker Compose. On the machine you want to watch, save this as
+`compose.yaml` and run `docker compose up -d`:
+
+```yaml
+services:
+  glances:
+    image: nicolargo/glances:latest-full
+    container_name: glances
+    restart: unless-stopped
+    pid: host
+    network_mode: host
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - "GLANCES_OPT=-w -B 0.0.0.0"
+```
+
+- `-B 0.0.0.0` lets other machines on your network reach Glances. **Glances 5 accepts
+  connections only from its own machine without it**, including in Docker.
+- The read-only Docker socket lets Glances report container stats; `pid: host` lets it
+  see the host's processes and load. The `latest-full` image includes container,
+  sensor and GPU support (NVIDIA GPUs also need the NVIDIA container runtime).
+- Without Docker: `pip install "glances[web,containers]"`, then run
+  `glances -w -B 0.0.0.0`.
+
+Check it by opening `http://SERVER-IP:61208` in a browser: you should see the Glances
+dashboard.
+
+**Password (optional).** The plugin supports Glances' HTTP Basic authentication.
+- Glances 5: run `glances --set-password`, and put the hash it prints in glances.conf
+  under `[outputs]` as `password = ...`. The username is `[outputs] username`
+  (default `glances`).
+- Glances 4: start Glances with `-w --username` and enter the username and password
+  it asks for.
 
 ## Setup
 
-1. Install the bundled 15-key profile (offered on install, or press the **Install/Open
-   Profile** key), or add **Container** keys to rows and pick each key's
-   column - each key detects its list row automatically from its position on
-   the deck (topmost plugin row = first container).
+1. Install the bundled 15-key profile (offered on install, or press the
+   **Install/Open Profile** key), or add **Container Metrics** keys to the rows you
+   want and pick each key's column.
+1. Open any key's settings → **Glances connection** → add your host(s): label, host or
+   IP, port (61208), protocol, and username/password if you set one. Press **Test**:
+   it shows the Glances version and how many containers it found.
+1. Optionally set a URL template or per-container URLs on a Name key.
+1. Add **Scroll Container List**, **Host Metrics** and **Switch Host** keys as you like.
 
-   - **One container, every metric**: keys on the same physical deck row already
-     share a container automatically. For any other layout - say a block of
-     Name/CPU/MEM/Uptime keys all dedicated to the list's top container - set
-     each key's **List row** to **Manual** with the *same* row number, then give
-     each key a different column. All of them track whichever container occupies
-     that list position (combine with sorting: row 1 = highest CPU).
-1. Open any key's settings → **Glances connection** → add your host(s): label,
-   host/IP, port, protocol, and credentials if your server uses them - then press
-   **Test** to verify.
-1. Optionally set a URL template (e.g. `https://{name}.lan`) or per-container URL
-   overrides on a Name key; with nothing configured, pressing a name opens the
-   container's first published port.
-1. Add **Scroll**, **Host Metrics**, and **Switch Host** keys as you like.
+## Troubleshooting
 
-## Getting the plugin
+- **"Connection refused"** - Glances isn't listening for other machines. Start it with
+  `-B 0.0.0.0` (Glances 5 listens only on its own machine by default), and check that a
+  firewall allows port 61208.
+- **"Authentication failed"** - check the username and password. The plugin then retries
+  once a minute. Glances 5 blocks a computer for a while after 10 failed logins in a
+  minute, which also blocks your browser; the plugin waits until the block ends.
+- **Keys show "offline"** - press **Test** in the connection settings to see the reason.
+- **Stopped containers don't appear** - set `all=true` under `[containers]` in
+  glances.conf.
+- **Image key shows a dash** - Glances couldn't read image names from Docker. If Glances
+  reaches Docker through a socket proxy, allow the proxy's images endpoint (for example
+  `IMAGES=1`), then restart Glances.
+- **No GPU, temperature or fan values** - Glances only reports what the machine exposes;
+  in Docker, use the `latest-full` image (and the NVIDIA runtime for NVIDIA GPUs).
 
-Install from the [Elgato Marketplace](https://marketplace.elgato.com/product/docker-monitor-ddced3e7-6d70-42f2-9e41-5de3e4260428).
-
-## Reporting Issues
+## Reporting issues
 
 Found a bug or have a feature request? Please [open an issue](../../issues/new/choose)
 and fill out the relevant template.
@@ -111,7 +141,8 @@ and fill out the relevant template.
 Before submitting:
 
 - Check the [existing issues](../../issues) to avoid duplicates.
-- Include your Glances version and Stream Deck software version.
+- Include your Glances version (the **Test** button shows it) and your Stream Deck
+  software version.
 
 ## Version history
 
