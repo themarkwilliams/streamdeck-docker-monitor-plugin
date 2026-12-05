@@ -3,6 +3,23 @@
 All notable changes to the Docker Monitor Stream Deck plugin.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 
+## [1.1.0] - 2026-12-05
+### Added
+- Glances 5 support. Works with Glances 5, 4 and 3 (REST API v5, v4 and v3): the plugin detects which one a server runs when it connects, so you can mix versions across hosts and upgrade Glances whenever you like. Glances 5.0.0 moved its API to /api/5 and stopped answering the older paths, which made every key show "offline" with 1.0.0.
+- Test Connection names the server's version, e.g. "OK: Glances 5.0.0, 58 containers".
+- On Glances 5, container uptime counts from the container's last start instead of its creation.
+
+### Changed
+- A wrong username or password is retried once a minute instead of on every refresh. Glances 5 locks a PC out after 10 failed logins a minute; if that happens anyway, the plugin waits it out.
+- Clearer connection errors. "Connection refused" explains that Glances 5 accepts connections only from its own machine unless started with -B 0.0.0.0; unknown hosts and timeouts say so instead of "fetch failed".
+- Glances plugins that are turned off on the server are no longer requested.
+- Setup instructions cover Glances 5: -B 0.0.0.0, and passwords set with glances --set-password.
+- Stream Deck SDK 2.1.2 and security updates to bundled libraries.
+
+### Fixed
+- Glances 4: the Host Metrics network page usually showed 0. It now reads Glances 4's running byte totals.
+- Host Metrics disk I/O counted partitions on top of their disks, showing about double the real throughput on every Glances version.
+
 ## [1.0.0] - 2026-07-19
 First consolidated release, summarizing the 0.1.x development line.
 
