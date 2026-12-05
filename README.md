@@ -68,9 +68,15 @@ Works on any Stream Deck - actions are individual keys you arrange to fit your d
 ## Requirements
 
 - Stream Deck software 6.9 or later (Windows 10+ / macOS 12+).
-- A [Glances](https://nicolargo.github.io/glances/) server with container support.
-
-    - Optional authentication via `glances -w --username`.
+- A [Glances](https://nicolargo.github.io/glances/) server with container support:
+  Glances 5, 4 or 3 (REST API v5, v4 or v3). The plugin detects the version when it
+  connects, so hosts can run different versions.
+    - Start Glances with `-w -B 0.0.0.0` (for Docker: `GLANCES_OPT=-w -B 0.0.0.0`).
+      Glances 5 accepts connections only from its own machine without `-B 0.0.0.0`.
+    - Optional authentication (HTTP Basic). Glances 5: run `glances --set-password`
+      and put the hash it prints under `[outputs]` as `password = ...` in
+      glances.conf (username: `[outputs] username`, default `glances`).
+      Glances 4: `glances -w --username`.
 
 ## Setup
 
