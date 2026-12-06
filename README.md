@@ -28,8 +28,12 @@ Each container gets a row of live-updating keys. They are all the same
   set a container's URL to `none` to turn the link off (for example a reverse proxy
   whose ports don't serve a page).
 - **CPU**, **Memory**, **Uptime**, **Status**, **Disk I/O**, **Network** and
-  **Image**. Values are colored with Glances' own thresholds: green OK, blue 50% or
-  more, purple 70% or more, red 90% or more.
+  **Image**. Values are colored the way Glances colors them: green OK, blue careful,
+  purple warning, red critical. On Glances 5 the colors follow your server's own
+  thresholds (set in glances.conf), so the keys match the Glances web UI; older
+  servers use 50%, 70% and 90%.
+- **History chart** (Glances 5) - turn it on in a CPU key's settings to draw the
+  container's last 5 minutes behind the number.
 
 Working with the list:
 
@@ -38,7 +42,8 @@ Working with the list:
   highest CPU first.
 - **Scroll** - page through the containers with the **Scroll Container List** keys
   (▲/▼) or a Stream Deck + dial, wrapping at the ends. Optional auto-scroll moves a
-  page every 4 seconds by default, and pauses for 8 seconds after you scroll by hand.
+  page every 4 seconds by default. After you scroll by hand, auto-scroll and automatic
+  host switching both wait 8 seconds (**Pause after a manual scroll**).
 - **Alerts Only** - optionally hide healthy, quiet containers and show only those
   that are stopped, failing their health check, or over your CPU/memory thresholds
   (default 50%).
@@ -51,7 +56,14 @@ Working with the list:
 - **Host Metrics** - one key showing a metric for the whole machine. Pick one, or let
   the key cycle through several:
   CPU, memory, swap, load average, network, disk I/O, disk usage, temperature, GPU,
-  host uptime, process count, top process, IP address and fan speed.
+  host uptime, process count, top process, IP address, fan speed and CPU wait (iowait,
+  and steal on virtual machines).
+    - **Glances 5 pages:** **Alerts** (the server's ongoing incidents, colored by the
+      worst; press to open the Glances web UI), **Disk latency** (the slowest disk's
+      read and write time) and **Memory pressure** (swap in/out per second). A cycle
+      skips them on older servers; a key pinned to one says "needs Glances 5".
+    - **History chart** (Glances 5): turn it on to draw the last 5 minutes behind CPU,
+      memory, swap, load, network, disk I/O and GPU.
 - **Switch Host** - monitor any number of Glances servers. Press the key to move to the
   next host; its color shows whether the current host is reachable. Optionally switch
   hosts automatically on an interval (default 20 seconds; a host with no containers to
