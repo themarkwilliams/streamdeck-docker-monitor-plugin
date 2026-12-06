@@ -3,6 +3,23 @@
 All notable changes to the Docker Monitor Stream Deck plugin.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 
+## [1.2.0] - 2026-12-06
+### Added
+- History charts (Glances 5): turn on "History chart" in a key's settings to see the last 5 minutes drawn behind the number. Works on Host Metrics CPU, memory, swap, load, network, disk I/O and GPU, and on a container's CPU key. Off by default.
+- Alerts page for Host Metrics (Glances 5): the number of ongoing incidents from the Glances server's alerts engine, colored by the worst one and naming it, or when the last one ended. Pressing it opens the Glances web UI.
+- Disk latency page (Glances 5): the slowest disk's time per read and write, in ms. A struggling disk shows here before throughput drops.
+- Memory pressure page (Glances 5): swap in/out per second and available memory. Steady swapping means the host is short of RAM even when swap % looks fine.
+- CPU wait page: time the CPU spends waiting on disk (iowait) in large type, with the time taken by the hypervisor on a VM (steal) underneath. Steal stays near 0% on a physical machine.
+- Pages that need Glances 5 are skipped in a cycle on older servers; a key set to one of them says "needs Glances 5".
+
+### Changed
+- On Glances 5, metric colors come from the server's own judgement, so the keys match the Glances UI and follow the thresholds in your glances.conf. For example, load and temperature now use Glances' own limits. Older servers keep the 50/70/90 % defaults.
+
+### Fixed
+- A key's settings panel no longer jumps back to the top when you change a connection, timing or alert option, or switch Host Metrics to Cycle. Redrawing those sections briefly shortened the page, which pulled the scroll position up; the panel now keeps its place.
+- Auto Switch Hosts now waits after you scroll the container list yourself, as auto-scroll already did, so it can't switch hosts right after a press. The pause setting ("Pause after a manual scroll", default 8 s) shows when either auto-scroll or auto host switching is on.
+- After switching hosts, keys could show the previous host's containers until the next refresh if a refresh was still in progress. The new host is now asked straight away.
+
 ## [1.1.0] - 2026-12-05
 ### Added
 - Glances 5 support. Works with Glances 5, 4 and 3 (REST API v5, v4 and v3): the plugin detects which one a server runs when it connects, so you can mix versions across hosts and upgrade Glances whenever you like. Glances 5.0.0 moved its API to /api/5 and stopped answering the older paths, which made every key show "offline" with 1.0.0.
